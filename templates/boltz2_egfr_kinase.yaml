@@ -1,0 +1,36 @@
+# Boltz-2 input template -- EGFR kinase domain.
+#
+# Target: human EGFR kinase domain, UniProt P00533, residues 696-1022.
+# The pocket contacts below are the 25 ATP-site residues used throughout
+# the manuscript, numbered within this construct (add 694 for EGFR
+# numbering, e.g. contact 99 = Met793).
+#
+# pipeline/step6_generate_boltz2_yaml.py writes one copy of this file per
+# derivative, replacing the SMILES placeholder (the quoted value of
+# ligand.smiles below) with that derivative's SMILES, and the name
+# placeholder (on the "Ligand:" line) with its derivative ID. Both tokens
+# are substituted by plain text replacement, so each must appear only
+# where it is meant to be substituted -- do not quote them in comments.
+
+# Ligand: {{NAME}}
+
+version: 1
+
+sequences:
+  - protein:
+      id: A
+      sequence: GEAPNQALLRILKETEFKKIKVLGSGAFGTVYKGLWIPEGEKVKIPVAIKELREATSPKANKEILDEAYVMASVDNPHVCRLLGICLTSTVQLITQLMPFGCLLDYVREHKDNIGSQYLLNWCVQIAKGMNYLEDRRLVHRDLAARNVLVKTPQHVKITDFGLAKLLGAEEKEYHAEGGKVPIKWMALESILHRIYTHQSDVWSYGVTVWELMTFGSKPYDGIPASEISSILEKGERLPQPPICTIDVYMIMVKCWMIDADSRPKFRELIIEFSKMARDPQRYLVIQGDERMHLPSPTDSNFYRALMDEEDMDDVVDADEYLIPQQG
+
+  - ligand:
+      id: B
+      smiles: '{{LIGAND_SMILES}}'
+
+constraints:
+  - pocket:
+      binder: B
+      contacts: [[A, 71], [A, 80], [A, 95], [A, 159], [A, 160], [A, 147], [A, 50], [A, 146], [A, 31], [A, 24], [A, 25], [A, 109], [A, 105], [A, 23], [A, 102], [A, 101], [A, 106], [A, 100], [A, 99], [A, 97], [A, 98], [A, 48], [A, 149], [A, 148], [A, 96]]
+      max_distance: 6
+      
+properties:
+  - affinity:
+      binder: B

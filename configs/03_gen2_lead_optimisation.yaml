@@ -1,0 +1,105 @@
+# =====================================================================
+# Stage 3 -- Second-generation lead optimisation.
+#
+# Holds the nitrogen-inserted core fixed and re-explores Site A and
+# Site B with the same fragment library used in Stage 1. This is the
+# step that produced the manuscript's four lead compounds.
+#
+#   python run_pipeline.py configs/03_gen2_lead_optimisation.yaml --boltz2
+#
+# Targets are read from the Stage 2 output rather than retyped, so the
+# cores always match the variants that were actually enumerated. Run
+# Stage 2 first:
+#
+#   python run_pipeline.py configs/02_nitrogen_insertion.yaml --only 2b
+#
+# Then set `targets_include` below to the variant_id values of the
+# cores you are carrying forward (see
+# pipeline_output_nitrogen_scan/step2b_nitrogen_scan/all_variants.csv).
+# Comment `targets_include` out to run every variant from Stage 2.
+# =====================================================================
+
+output_dir: "pipeline_output_gen2"
+random_seed: 42
+
+num_confs_reference: 10
+num_confs_derivative: 10
+max_derivatives_per_target: 100
+top_n: 50
+
+targets_from: "pipeline_output_nitrogen_scan/step2b_nitrogen_scan/variants_as_targets.yaml"
+
+# ---------------------------------------------------------------
+# EDIT THIS: the cores selected at the end of Stage 2.
+# The manuscript carried forward one carboline (EG-018 series) and the
+# 4-azaindole (CID 716590 series). Replace the two entries below with
+# the matching variant_id values from all_variants.csv.
+# ---------------------------------------------------------------
+targets_include:
+  - "EG018_carbazole_N_at_atom15"
+  - "CID716590_indole_N_at_atom23"
+
+
+# Same reference set as Stage 1, so similarity scores stay comparable
+# across generations.
+reference_molecules:
+  - name: gefitinib
+    smiles: "COC1=C(C=C2C(=C1)N=CN=C2NC3=CC(=C(C=C3)F)Cl)OCCCN4CCOCC4"
+  - name: erlotinib
+    smiles: "COCCOC1=C(C=C2C(=C1)C(=NC=N2)NC3=CC=CC(=C3)C#C)OCCOC"
+  - name: afatinib
+    smiles: "CN(C)C/C=C/C(=O)NC1=C(C=C2C(=C1)C(=NC=N2)NC3=CC(=C(C=C3)F)Cl)O[C@H]4CCOC4"
+  - name: lapatinib
+    smiles: "CS(=O)(=O)CCNCC1=CC=C(O1)C2=CC3=C(C=C2)N=CN=C3NC4=CC(=C(C=C4)OCC5=CC(=CC=C5)F)Cl"
+  # The fifth reference is the as-run string from Stage 1. It is dasatinib,
+  # not dacomitinib -- see the note in
+  # configs/01_gen1_peripheral_derivatisation.yaml and the README. Keep this
+  # identical to Stage 1, or scores are not comparable between generations.
+  - name: dasatinib
+    smiles: "CC1=C(C(=CC=C1)Cl)NC(=O)C2=CN=C(S2)NC3=CC(=NC(=N3)C)N4CCN(CC4)CCO"
+
+  # - name: dacomitinib
+  #   smiles: "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1NC(=O)/C=C/CN1CCCCC1"
+
+
+# ---------------------------------------------------------------
+# Fragment library -- identical to Stage 1.
+# ---------------------------------------------------------------
+fragments:
+  "1":   # Site A = N-substituent
+    - name: "H"
+      smiles: "[*:1][H]"
+    - name: "pentyl"
+      smiles: "[*:1]CCCCC"
+    - name: "morpholinopropyl"
+      smiles: "[*:1]CCCN1CCOCC1"
+    - name: "dimethylaminoethyl"
+      smiles: "[*:1]CCN(C)C"
+    - name: "piperidinylethyl"
+      smiles: "[*:1]CCN1CCCCC1"
+    - name: "methanesulfonylethyl"
+      smiles: "[*:1]CCS(=O)(=O)C"
+    - name: "dimethylaminomethylacryl"
+      smiles: "[*:1]C(=O)/C=C/CN(C)C"
+
+  "2":   # Site B = aromatic ring substituent
+    - name: "H"
+      smiles: "[*:2][H]"
+    - name: "F"
+      smiles: "[*:2]F"
+    - name: "Cl"
+      smiles: "[*:2]Cl"
+    - name: "methoxy"
+      smiles: "[*:2]OC"
+    - name: "methyl"
+      smiles: "[*:2]C"
+    - name: "CN"
+      smiles: "[*:2]C#N"
+
+
+boltz2:
+  template_path: "templates/boltz2_egfr_kinase.yaml"
+  smiles_column: "smiles"
+  id_column: "derivative_id"
+  placeholder: "{{LIGAND_SMILES}}"
+  name_placeholder: "{{NAME}}"

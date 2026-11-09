@@ -1,0 +1,161 @@
+# =====================================================================
+# Example configuration for the general derivative-design pipeline.
+#
+# This reproduces the EGFR-inhibitor / cannabinoid derivatization
+# pipeline discussed in the manuscript: two cannabinoid scaffolds
+# (EG-018 and CID 716590) are derivatized at two sites each using a
+# fragment library drawn from five EGFR kinase inhibitors, derivatives
+# are scored by 3D USRCAT similarity to those inhibitors, and the
+# top-10 per scaffold are selected for Boltz-2 affinity prediction.
+#
+# Copy this file and edit freely for your own molecules / fragments.
+# =====================================================================
+
+output_dir: "pipeline_output"
+
+random_seed: 42
+
+# Number of ETKDG conformers generated per molecule before MMFF
+# minimization and selection of the lowest-energy conformer.
+num_confs_reference: 10     # for reference molecules + target parents
+num_confs_derivative: 10     # for enumerated derivatives (lower = faster)
+
+# Safety cap on the number of derivatives enumerated per target.
+# If the full combinatorial product (site1_frags x site2_frags x ...)
+# exceeds this number, a random sample of this size is taken.
+max_derivatives_per_target: 100
+
+# Number of top-similarity derivatives to select per target
+top_n: 50
+
+
+# ---------------------------------------------------------------
+# Reference molecules: the "EGFR-likeness" target set. Derivatives
+# are scored by 3D USRCAT similarity to these molecules (max + mean
+# across the set).
+# ---------------------------------------------------------------
+reference_molecules:
+  - name: gefitinib
+    smiles: "COC1=C(C=C2C(=C1)N=CN=C2NC3=CC(=C(C=C3)F)Cl)OCCCN4CCOCC4"
+  - name: erlotinib
+    smiles: "COCCOC1=C(C=C2C(=C1)C(=NC=N2)NC3=CC=CC(=C3)C#C)OCCOC"
+  - name: afatinib
+    smiles: "CN(C)C/C=C/C(=O)NC1=C(C=C2C(=C1)C(=NC=N2)NC3=CC(=C(C=C3)F)Cl)O[C@H]4CCOC4"
+  - name: lapatinib
+    smiles: "CS(=O)(=O)CCNCC1=CC=C(O1)C2=CC3=C(C=C2)N=CN=C3NC4=CC(=C(C=C4)OCC5=CC(=CC=C5)F)Cl"
+  # !! KNOWN DISCREPANCY -- PLEASE READ (see README, "Known discrepancy")
+  # The fifth reference molecule used in the published Generation-1 run is
+  # the SMILES below. It is NOT dacomitinib: it is dasatinib
+  # (C22H26ClN7O2S, MW 488.02), a BCR-ABL/Src inhibitor. Dacomitinib is
+  # C24H25ClFN5O2, MW 469.95.
+  #
+  # This file reproduces the published run exactly, so the as-run string is
+  # kept here and labelled with the compound it actually encodes. The
+  # USRCAT rankings in the manuscript were therefore computed against
+  # gefitinib, erlotinib, afatinib, lapatinib and dasatinib.
+  #
+  # To use the intended reference set instead, comment out the dasatinib
+  # entry and uncomment the dacomitinib entry below, then re-run stages 1-3.
+  # The selected derivatives will differ.
+  - name: dasatinib
+    smiles: "CC1=C(C(=CC=C1)Cl)NC(=O)C2=CN=C(S2)NC3=CC(=NC(=N3)C)N4CCN(CC4)CCO"
+
+  # - name: dacomitinib
+  #   smiles: "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1NC(=O)/C=C/CN1CCCCC1"
+
+
+# ---------------------------------------------------------------
+# Targets: molecules to be derivatized. Each target needs:
+#   - name           : used for output filenames / derivative IDs
+#   - core_smiles    : the scaffold with attachment-point dummy atoms
+#                       [*:1], [*:2], ... marking each modification site
+#   - parent_combo   : which fragment (by name, from `fragments` below)
+#                       corresponds to the UNMODIFIED parent molecule at
+#                       each site -- this combination is excluded from
+#                       the enumerated derivative set.
+#
+# HOW TO BUILD core_smiles:
+#   Take your molecule's SMILES and replace the substituent(s) you want
+#   to vary with [*:1], [*:2], etc. For example, if your molecule is
+#   "CCCCCn1c2ccccc2cc1" (N-pentyl substituent) and you want to vary the
+#   N-substituent, the core becomes "[*:1]n1c2ccccc2cc1" and your
+#   fragment library for site "1" must include an entry named "pentyl"
+#   with smiles "[*:1]CCCCC" (matching parent_combo below).
+#
+# TIP: verify with RDKit that
+#   Chem.MolToSmiles(build_derivative(core_smiles, {site: parent_fragment_smiles}))
+#   reproduces your original parent SMILES (canonical form).
+# ---------------------------------------------------------------
+targets:
+  - name: EG018_CID118796466
+    core_smiles: "O=C(c1ccc([*:2])c2ccccc12)c1ccc2c(c1)c1ccccc1n2[*:1]"
+    parent_combo:
+      "1": "pentyl"
+      "2": "H"
+
+  - name: CID716590
+    core_smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2ccccc12"
+    parent_combo:
+      "1": "H"
+      "2": "H"
+
+
+# ---------------------------------------------------------------
+# Fragment library: one list per attachment-point number, used at
+# EVERY target that has a matching [*:N] dummy in its core_smiles.
+# Each fragment SMILES must contain the matching [*:N] dummy atom.
+# ---------------------------------------------------------------
+fragments:
+  "1":   # Site 1 = N-substituent (chain/amine type)
+    - name: "H"
+      smiles: "[*:1][H]"
+    - name: "pentyl"
+      smiles: "[*:1]CCCCC"
+    - name: "methyl"
+      smiles: "[*:1]C"
+    - name: "ethyl"
+      smiles: "[*:1]CC"
+    - name: "2-methoxyethyl"
+      smiles: "[*:1]CCOC"
+    - name: "morpholinopropyl"
+      smiles: "[*:1]CCCN1CCOCC1"
+    - name: "tetrahydrofuranylmethyl"
+      smiles: "[*:1]CC1CCCO1"
+    - name: "dimethylaminoethyl"
+      smiles: "[*:1]CCN(C)C"
+    - name: "piperidinylethyl"
+      smiles: "[*:1]CCN1CCCCC1"
+    - name: "methanesulfonylethyl"
+      smiles: "[*:1]CCS(=O)(=O)C"
+    - name: "dimethylaminomethylacryl"
+      smiles: "[*:1]C(=O)/C=C/CN(C)C"
+
+  "2":   # Site 2 = aromatic ring substituent
+    - name: "H"
+      smiles: "[*:2][H]"
+    - name: "F"
+      smiles: "[*:2]F"
+    - name: "Cl"
+      smiles: "[*:2]Cl"
+    - name: "methoxy"
+      smiles: "[*:2]OC"
+    - name: "methyl"
+      smiles: "[*:2]C"
+    - name: "CN"
+      smiles: "[*:2]C#N"
+    - name: "CF3"
+      smiles: "[*:2]C(F)(F)F"
+
+
+# ---------------------------------------------------------------
+# Boltz-2 YAML generation (only used with --boltz2 or `--only 6`)
+# ---------------------------------------------------------------
+boltz2:
+  template_path: "templates/boltz2_egfr_kinase.yaml"
+  # output_dir, input_csv default to <output_dir>/step6_boltz2_yaml and
+  # <output_dir>/step5_selection/top_selected_combined.csv respectively --
+  # only set them explicitly if you want a different location.
+  smiles_column: "smiles"
+  id_column: "derivative_id"
+  placeholder: "{{LIGAND_SMILES}}"
+  name_placeholder: "{{NAME}}"

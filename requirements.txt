@@ -1,0 +1,14 @@
+# Core dependencies for the derivative-design pipeline.
+#
+# Lower bounds, not pins: rdkit >= 2022.09 is required for Chem.molzip
+# (fragment assembly) and ETKDGv3. Tested with rdkit 2026.09.1 and
+# PyYAML 6.0.3 on Python 3.9-3.13.
+#
+#   pip install -r requirements.txt
+
+rdkit>=2022.09.1
+PyYAML>=5.4
+
+# Boltz-2 is NOT required. The pipeline writes its input YAML files;
+# running the predictions is a separate step. See:
+#   https://github.com/jwohlwend/boltz

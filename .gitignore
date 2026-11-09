@@ -1,0 +1,24 @@
+# Pipeline outputs -- regenerate with run_pipeline.py
+pipeline_output/
+pipeline_output_*/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Chemistry / scratch files
+*.sdf.gz
+*.log
+nohup.out
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

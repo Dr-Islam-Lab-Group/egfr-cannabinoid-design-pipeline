@@ -1,0 +1,62 @@
+# =====================================================================
+# Stage 2 -- Bioisosteric core nitrogen insertion.
+#
+# Replaces a single aromatic ring carbon with nitrogen in each parent
+# scaffold, introducing a hydrogen-bond acceptor at a defined ring
+# position without changing the overall molecular shape. In the
+# manuscript this was the change that placed a ring nitrogen within
+# reach of the Met793 backbone NH.
+#
+#   python run_pipeline.py configs/02_nitrogen_insertion.yaml --only 2b
+#
+# The attachment points [*:1] and [*:2] are preserved in every variant,
+# so the output can be fed straight into Stage 3 (second-generation
+# optimisation) via `targets_from`.
+# =====================================================================
+
+output_dir: "pipeline_output_nitrogen_scan"
+random_seed: 42
+
+nitrogen_scan:
+  scaffolds:
+
+    # --- EG-018: carbazole tricycle -> carboline regioisomers --------
+    # Seven distinct monoaza variants (the carbazole is desymmetrised by
+    # the ketone, so each position is unique). The manuscript evaluated
+    # the beta, gamma and delta isomers from this set.
+    - name: EG018_carbazole
+      core_smiles: "O=C(c1ccc([*:2])c2ccccc12)c1ccc2c(c1)c1ccccc1n2[*:1]"
+      mode: scan
+      restrict_smarts: "c1ccc2c(c1)[nX3]c1ccccc12"
+      parent_combo: {"1": "pentyl", "2": "H"}
+
+    # --- EG-018: naphthalenyl arm -> quinoline / isoquinoline --------
+    # Six distinct monoaza variants; the manuscript evaluated the
+    # quinoline and isoquinoline replacements from this set.
+    - name: EG018_naphthalene
+      core_smiles: "O=C(c1ccc([*:2])c2ccccc12)c1ccc2c(c1)c1ccccc1n2[*:1]"
+      mode: scan
+      restrict_smarts: "c1ccc2ccccc2c1"
+      parent_combo: {"1": "pentyl", "2": "H"}
+
+    # --- CID 716590: indole bicycle -> azaindole regioisomers --------
+    # Four distinct variants, corresponding to the 4-, 5-, 6- and
+    # 7-azaindoles evaluated in the manuscript.
+    - name: CID716590_indole
+      core_smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2ccccc12"
+      mode: scan
+      restrict_smarts: "c1ccc2[nX3]ccc2c1"
+      parent_combo: {"1": "H", "2": "H"}
+
+    # --- Alternative: list variants explicitly -----------------------
+    # Use mode: explicit to pin an exact published set instead of
+    # enumerating. Each entry needs a name and a SMILES that keeps the
+    # [*:N] attachment points.
+    #
+    # - name: my_scaffold
+    #   core_smiles: "..."
+    #   mode: explicit
+    #   parent_combo: {"1": "H", "2": "H"}
+    #   variants:
+    #     - name: 4-azaindole
+    #       smiles: "..."
