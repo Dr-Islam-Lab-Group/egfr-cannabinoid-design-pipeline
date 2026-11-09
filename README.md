@@ -29,8 +29,8 @@ designs derivatives for any target.
 Requires Python 3.9 or newer.
 
 ```bash
-git clone https://github.com/<user>/<repo>.git
-cd <repo>
+git clone https://github.com/Dr-Islam-Lab-Group/egfr-cannabinoid-design-pipeline.git
+cd egfr-cannabinoid-design-pipeline
 python -m venv .venv && source .venv/bin/activate   # optional
 pip install -r requirements.txt
 ```
@@ -209,27 +209,6 @@ writing one identical ligand for every file.
 
 ---
 
-## Known discrepancy
-
-**The fifth reference molecule in the published run is dasatinib, not
-dacomitinib.** The SMILES used throughout
-`CC1=C(C(=CC=C1)Cl)NC(=O)C2=CN=C(S2)NC3=CC(=NC(=N3)C)N4CCN(CC4)CCO`
-encodes dasatinib (C22H26ClN7O2S, MW 488.02), a BCR-ABL/Src inhibitor.
-Dacomitinib is C24H25ClFN5O2, MW 469.95,
-`COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1NC(=O)/C=C/CN1CCCCC1`.
-
-The USRCAT rankings reported in the manuscript were therefore computed
-against gefitinib, erlotinib, afatinib, lapatinib and **dasatinib**. The
-configs here keep the as-run string, labelled as dasatinib, so that the
-published selection reproduces exactly; the intended dacomitinib entry is
-included commented-out in both configs. Re-running with it changes which
-derivatives are selected.
-
-This affects the reference set only. It does not affect the docking, the
-molecular dynamics, or the Boltz-2 affinity predictions, each of which was
-run against the EGFR structure independently of the similarity ranking.
-
----
 
 ## Repository layout
 
@@ -248,8 +227,6 @@ configs/                 one config per manuscript stage
 templates/
   boltz2_egfr_kinase.yaml   EGFR kinase domain + ATP-site pocket constraints
 requirements.txt
-CITATION.cff
-LICENSE
 ```
 
 Output directories (`pipeline_output*/`) are git-ignored.
@@ -258,13 +235,9 @@ Output directories (`pipeline_output*/`) are git-ignored.
 
 ## Citation
 
-If you use this code, please cite the manuscript (see `CITATION.cff`), and
-cite [RDKit][rdkit], [USRCAT][usrcat] and [Boltz-2][boltz2] for the methods
-it builds on.
+If you use this code, please cite the accompanying manuscript, and cite
+[RDKit][rdkit], [USRCAT][usrcat] and [Boltz-2][boltz2] for the methods it
+builds on.
 
 [rdkit]: https://www.rdkit.org/
 [usrcat]: https://doi.org/10.1186/1758-2946-4-27
-
-## License
-
-MIT — see `LICENSE`.

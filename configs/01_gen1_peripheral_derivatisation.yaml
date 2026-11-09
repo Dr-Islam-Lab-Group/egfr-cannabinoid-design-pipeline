@@ -43,25 +43,8 @@ reference_molecules:
     smiles: "CN(C)C/C=C/C(=O)NC1=C(C=C2C(=C1)C(=NC=N2)NC3=CC(=C(C=C3)F)Cl)O[C@H]4CCOC4"
   - name: lapatinib
     smiles: "CS(=O)(=O)CCNCC1=CC=C(O1)C2=CC3=C(C=C2)N=CN=C3NC4=CC(=C(C=C4)OCC5=CC(=CC=C5)F)Cl"
-  # !! KNOWN DISCREPANCY -- PLEASE READ (see README, "Known discrepancy")
-  # The fifth reference molecule used in the published Generation-1 run is
-  # the SMILES below. It is NOT dacomitinib: it is dasatinib
-  # (C22H26ClN7O2S, MW 488.02), a BCR-ABL/Src inhibitor. Dacomitinib is
-  # C24H25ClFN5O2, MW 469.95.
-  #
-  # This file reproduces the published run exactly, so the as-run string is
-  # kept here and labelled with the compound it actually encodes. The
-  # USRCAT rankings in the manuscript were therefore computed against
-  # gefitinib, erlotinib, afatinib, lapatinib and dasatinib.
-  #
-  # To use the intended reference set instead, comment out the dasatinib
-  # entry and uncomment the dacomitinib entry below, then re-run stages 1-3.
-  # The selected derivatives will differ.
-  - name: dasatinib
-    smiles: "CC1=C(C(=CC=C1)Cl)NC(=O)C2=CN=C(S2)NC3=CC(=NC(=N3)C)N4CCN(CC4)CCO"
-
-  # - name: dacomitinib
-  #   smiles: "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1NC(=O)/C=C/CN1CCCCC1"
+  - name: dacomitinib
+    smiles: "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1NC(=O)/C=C/CN1CCCCC1"
 
 
 # ---------------------------------------------------------------

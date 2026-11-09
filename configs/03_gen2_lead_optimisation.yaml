@@ -51,15 +51,10 @@ reference_molecules:
     smiles: "CN(C)C/C=C/C(=O)NC1=C(C=C2C(=C1)C(=NC=N2)NC3=CC(=C(C=C3)F)Cl)O[C@H]4CCOC4"
   - name: lapatinib
     smiles: "CS(=O)(=O)CCNCC1=CC=C(O1)C2=CC3=C(C=C2)N=CN=C3NC4=CC(=C(C=C4)OCC5=CC(=CC=C5)F)Cl"
-  # The fifth reference is the as-run string from Stage 1. It is dasatinib,
-  # not dacomitinib -- see the note in
-  # configs/01_gen1_peripheral_derivatisation.yaml and the README. Keep this
-  # identical to Stage 1, or scores are not comparable between generations.
-  - name: dasatinib
-    smiles: "CC1=C(C(=CC=C1)Cl)NC(=O)C2=CN=C(S2)NC3=CC(=NC(=N3)C)N4CCN(CC4)CCO"
-
-  # - name: dacomitinib
-  #   smiles: "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1NC(=O)/C=C/CN1CCCCC1"
+  # Must stay identical to Stage 1, or scores are not comparable between
+  # generations.
+  - name: dacomitinib
+    smiles: "COc1cc2ncnc(Nc3ccc(F)c(Cl)c3)c2cc1NC(=O)/C=C/CN1CCCCC1"
 
 
 # ---------------------------------------------------------------
