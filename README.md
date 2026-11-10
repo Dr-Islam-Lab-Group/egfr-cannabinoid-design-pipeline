@@ -14,7 +14,8 @@ compound-design stages reported there:
 |---|---|---|---|
 | 1 | Peripheral derivatisation of the two parent scaffolds at two sites each | `configs/01_gen1_peripheral_derivatisation.yaml` | 152 |
 | 2 | Bioisosteric core nitrogen insertion (single aromatic C → N) | `configs/02_nitrogen_insertion.yaml` | 17 scaffold variants |
-| 3 | Second-generation lead optimisation on the selected aza-cores | `configs/03_gen2_lead_optimisation.yaml` | 82 |
+| 3a | Second-generation optimisation, EG-018 carboline cores | `configs/03a_gen2_eg018_carbolines.yaml` | 38 |
+| 3b | Second-generation optimisation, CID 716590 azaindole core | `configs/03b_gen2_cid716590_azaindole.yaml` | 35 |
 
 Nothing in the pipeline is specific to EGFR or to cannabinoids. Swap the
 scaffolds, fragment library and reference molecules in a config file and it
@@ -48,8 +49,8 @@ python -c "from rdkit import Chem; print(Chem.MolToSmiles(Chem.MolFromSmiles('c1
 
 ## Quick start
 
-Run the three stages in order. Stage 3 reads its scaffolds from the output
-of Stage 2, so Stage 2 must run first.
+Run the stages in order. The Stage 3 configs read their scaffolds from the
+output of Stage 2, so Stage 2 must run first.
 
 ```bash
 # Stage 1 -- peripheral derivatisation (~2 min)
@@ -58,8 +59,9 @@ python run_pipeline.py configs/01_gen1_peripheral_derivatisation.yaml --boltz2
 # Stage 2 -- nitrogen scan (seconds; no conformers needed)
 python run_pipeline.py configs/02_nitrogen_insertion.yaml --only 2b
 
-# Stage 3 -- second-generation optimisation (~1 min)
-python run_pipeline.py configs/03_gen2_lead_optimisation.yaml --boltz2
+# Stage 3 -- second-generation optimisation, one config per series (~1 min each)
+python run_pipeline.py configs/03a_gen2_eg018_carbolines.yaml --boltz2
+python run_pipeline.py configs/03b_gen2_cid716590_azaindole.yaml --boltz2
 ```
 
 Each stage writes to its own `output_dir`, so the three can coexist.
@@ -67,9 +69,10 @@ Each stage writes to its own `output_dir`, so the three can coexist.
 ### Running single steps
 
 ```bash
-python run_pipeline.py <config> --only 2        # one step
-python run_pipeline.py <config> --steps 3,4,5   # a subset
-python run_pipeline.py <config> --steps 2b      # the nitrogen scan
+python run_pipeline.py <config> --only 2       # one step
+python run_pipeline.py <config> --only 3,4,5   # a subset
+python run_pipeline.py <config> --only 2b      # the nitrogen scan
+python run_pipeline.py <config> --from 4       # step 4 onward
 ```
 
 Steps are independent and read each other's files from disk, so a step can
@@ -184,13 +187,16 @@ Stage 2 wrote, and `targets_include` picks the ones carried forward:
 ```yaml
 targets_from: "pipeline_output_nitrogen_scan/step2b_nitrogen_scan/variants_as_targets.yaml"
 targets_include:
-  - "EG018_carbazole_N_at_atom15"
-  - "CID716590_indole_N_at_atom23"
+  - "EG018_carbazole_N_at_atom21"   # delta-carboline, pyrido[4,3-b]indole
+  - "EG018_carbazole_N_at_atom20"   # gamma-carboline, pyrido[3,2-b]indole
 ```
 
-Variant names are listed in `all_variants.csv` alongside each variant's
-SMILES, molecular formula and logP, so you can see which ring position
-each name refers to before selecting. Omit `targets_include` to carry
+Variant names are positional (`..._N_at_atom21`). `all_variants.csv` lists
+each one's SMILES, formula and logP, so the ring position can be identified
+before selecting. To map a variant onto a named heterocycle, strip the
+substituents and compare the bare ring system with a reference SMILES --
+`N_at_atom21` is pyrido[4,3-b]indole and `N_at_atom20` is
+pyrido[3,2-b]indole, for instance. Omit `targets_include` to carry
 every variant forward. A name that is not in the file is an error that
 names the available alternatives, rather than a silently empty run.
 
@@ -213,7 +219,7 @@ writing one identical ligand for every file.
 ## Repository layout
 
 ```
-run_pipeline.py          driver: runs steps in order, --only / --steps
+run_pipeline.py          driver: runs steps in order, --only / --from
 pipeline/
   common.py              config loading, conformer generation, molzip assembly
   step1_reference_conformers.py

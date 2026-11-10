@@ -1,25 +1,18 @@
 # =====================================================================
-# Stage 3 -- Second-generation lead optimisation.
+# Stage 3a -- Second-generation lead optimisation, EG-018 series.
 #
-# Holds the nitrogen-inserted core fixed and re-explores Site A and
-# Site B with the same fragment library used in Stage 1. This is the
-# step that produced the manuscript's four lead compounds.
-#
-#   python run_pipeline.py configs/03_gen2_lead_optimisation.yaml --boltz2
-#
-# Targets are read from the Stage 2 output rather than retyped, so the
-# cores always match the variants that were actually enumerated. Run
-# Stage 2 first:
+# Holds the carboline core fixed and re-explores Site A and Site B.
+# Two cores are carried forward from Stage 2: the delta-carboline
+# (pyrido[4,3-b]indole, "DC") and the gamma-carboline
+# (pyrido[3,2-b]indole, "GC").
 #
 #   python run_pipeline.py configs/02_nitrogen_insertion.yaml --only 2b
+#   python run_pipeline.py configs/03a_gen2_eg018_carbolines.yaml --boltz2
 #
-# Then set `targets_include` below to the variant_id values of the
-# cores you are carrying forward (see
-# pipeline_output_nitrogen_scan/step2b_nitrogen_scan/all_variants.csv).
-# Comment `targets_include` out to run every variant from Stage 2.
+# Site A and Site B lists follow the manuscript Methods for this series.
 # =====================================================================
 
-output_dir: "pipeline_output_gen2"
+output_dir: "pipeline_output_gen2_eg018"
 random_seed: 42
 
 num_confs_reference: 10
@@ -30,14 +23,15 @@ top_n: 50
 targets_from: "pipeline_output_nitrogen_scan/step2b_nitrogen_scan/variants_as_targets.yaml"
 
 # ---------------------------------------------------------------
-# EDIT THIS: the cores selected at the end of Stage 2.
-# The manuscript carried forward one carboline (EG-018 series) and the
-# 4-azaindole (CID 716590 series). Replace the two entries below with
-# the matching variant_id values from all_variants.csv.
+# The two cores carried forward from Stage 2: the delta-carboline
+# (EG-018 series) and the 4-azaindole (CID 716590 series).
+# Variant names are listed in all_variants.csv.
 # ---------------------------------------------------------------
 targets_include:
-  - "EG018_carbazole_N_at_atom15"
-  - "CID716590_indole_N_at_atom23"
+  # delta-carboline = pyrido[4,3-b]indole  (project naming; the Gen2 "DC" core)
+  - "EG018_carbazole_N_at_atom21"
+  # gamma-carboline = pyrido[3,2-b]indole  (the Gen2 "GC" core)
+  - "EG018_carbazole_N_at_atom20"
 
 
 # Same reference set as Stage 1, so similarity scores stay comparable
@@ -58,38 +52,30 @@ reference_molecules:
 
 
 # ---------------------------------------------------------------
-# Fragment library -- identical to Stage 1.
+# Fragment library for this series (a subset of the Stage 1 library).
 # ---------------------------------------------------------------
 fragments:
-  "1":   # Site A = N-substituent
-    - name: "H"
-      smiles: "[*:1][H]"
+  "1":   # Site A
     - name: "pentyl"
       smiles: "[*:1]CCCCC"
+    - name: "dimethylaminomethylacryl"
+      smiles: "[*:1]C(=O)/C=C/CN(C)C"
     - name: "morpholinopropyl"
       smiles: "[*:1]CCCN1CCOCC1"
     - name: "dimethylaminoethyl"
       smiles: "[*:1]CCN(C)C"
     - name: "piperidinylethyl"
       smiles: "[*:1]CCN1CCCCC1"
-    - name: "methanesulfonylethyl"
-      smiles: "[*:1]CCS(=O)(=O)C"
-    - name: "dimethylaminomethylacryl"
-      smiles: "[*:1]C(=O)/C=C/CN(C)C"
 
-  "2":   # Site B = aromatic ring substituent
+  "2":   # Site B
     - name: "H"
       smiles: "[*:2][H]"
-    - name: "F"
-      smiles: "[*:2]F"
     - name: "Cl"
       smiles: "[*:2]Cl"
-    - name: "methoxy"
-      smiles: "[*:2]OC"
-    - name: "methyl"
-      smiles: "[*:2]C"
     - name: "CN"
       smiles: "[*:2]C#N"
+    - name: "methoxy"
+      smiles: "[*:2]OC"
 
 
 boltz2:
