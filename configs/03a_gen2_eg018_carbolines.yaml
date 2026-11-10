@@ -28,10 +28,8 @@ targets_from: "pipeline_output_nitrogen_scan/step2b_nitrogen_scan/variants_as_ta
 # Variant names are listed in all_variants.csv.
 # ---------------------------------------------------------------
 targets_include:
-  # delta-carboline = pyrido[4,3-b]indole  (project naming; the Gen2 "DC" core)
-  - "EG018_carbazole_N_at_atom21"
-  # gamma-carboline = pyrido[3,2-b]indole  (the Gen2 "GC" core)
-  - "EG018_carbazole_N_at_atom20"
+  - "EG018_delta_carboline"
+  - "EG018_gamma_carboline"
 
 
 # Same reference set as Stage 1, so similarity scores stay comparable

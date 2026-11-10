@@ -25,8 +25,7 @@ targets_from: "pipeline_output_nitrogen_scan/step2b_nitrogen_scan/variants_as_ta
 # Variant names are listed in all_variants.csv.
 # ---------------------------------------------------------------
 targets_include:
-  # 4-azaindole: ring N adjacent to C3a (the Gen2 "AZ4" core)
-  - "CID716590_indole_N_at_atom26"
+  - "CID716590_4azaindole"
 
 
 # Same reference set as Stage 1, so similarity scores stay comparable

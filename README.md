@@ -13,7 +13,7 @@ compound-design stages reported there:
 | Stage | What it does | Config | Compounds |
 |---|---|---|---|
 | 1 | Peripheral derivatisation of the two parent scaffolds at two sites each | `configs/01_gen1_peripheral_derivatisation.yaml` | 152 |
-| 2 | Bioisosteric core nitrogen insertion (single aromatic C → N) | `configs/02_nitrogen_insertion.yaml` | 17 scaffold variants |
+| 2 | Bioisosteric core nitrogen insertion (single aromatic C → N) | `configs/02_nitrogen_insertion.yaml` | 9 scaffold variants |
 | 3a | Second-generation optimisation, EG-018 carboline cores | `configs/03a_gen2_eg018_carbolines.yaml` | 38 |
 | 3b | Second-generation optimisation, CID 716590 azaindole core | `configs/03b_gen2_cid716590_azaindole.yaml` | 35 |
 
@@ -176,8 +176,12 @@ Positions that cannot be aromatised as nitrogen are skipped, and variants
 that are identical by symmetry are collapsed. Attachment points are
 preserved, so the output feeds straight back into Step 2.
 
-`mode: explicit` instead takes a hand-written list of variant SMILES, for
-pinning an exact published set.
+`mode: explicit` instead takes a hand-written list of variant SMILES. The
+shipped Stage 2 config uses this mode, so it reproduces exactly the nine
+variants evaluated in the study (three carbolines plus quinoline and
+isoquinoline for EG-018; four azaindoles for CID 716590) under the same
+names used in the manuscript. A commented block at the end of that file
+shows the equivalent `scan` setup for exploring every position.
 
 ### Chaining stages (`targets_from`)
 
