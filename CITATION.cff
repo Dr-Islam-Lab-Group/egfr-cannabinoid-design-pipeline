@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite both the software and the manuscript it accompanies."
+title: "Cannabinoid-scaffold EGFR inhibitor design pipeline"
+abstract: >-
+  A configuration-driven Python pipeline for structure-guided derivative
+  design: combinatorial fragment substitution, bioisosteric core nitrogen
+  insertion, ETKDGv3/MMFF94 conformer generation, USRCAT 3D similarity
+  ranking against reference inhibitors, and automated preparation of
+  Boltz-2 binding-affinity prediction inputs.
+type: software
+license: MIT
+version: 1.1.0
+date-released: "2026-11-11"
+
+# TODO before publishing: add your co-authors in order and add ORCIDs.
+authors:
+  - family-names: "Hasan"
+    given-names: "Md Mehedi"
+    affiliation: "Department of Chemistry, Delaware State University, Dover, DE, USA"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+
+repository-code: "https://github.com/Dr-Islam-Lab-Group/egfr-cannabinoid-design-pipeline"
+
+keywords:
+  - computational drug discovery
+  - EGFR
+  - triple-negative breast cancer
+  - cannabinoids
+  - RDKit
+  - USRCAT
+  - Boltz-2
+  - molecular docking
+
+# TODO before publishing: complete the journal, year, volume, pages and DOI
+# once the manuscript is accepted.
+preferred-citation:
+  type: article
+  title: "In Silico Evaluation of Cannabinoids as EGFR Inhibitors: A Novel Strategy for Targeting Triple-Negative Breast Cancer"
+  authors:
+    - family-names: "Hasan"
+      given-names: "Md Mehedi"
+  year: 2026
+  # journal: ""
+  # doi: ""

@@ -46,6 +46,14 @@ def main(config_path):
     seed = cfg.get("random_seed", 42)
     fragments_cfg = cfg["fragments"]  # {site: [{name, smiles}, ...]}
 
+    # How to name each derivative.
+    #   False (default) -- "<target>_D0001", stable and short.
+    #   True            -- "<target>_<site1_fragment>_<site2_fragment>_...",
+    #                      which is self-describing and is the convention
+    #                      used in the manuscript tables. Requires fragment
+    #                      names that are safe in a filename.
+    id_from_fragments = bool(cfg.get("derivative_id_from_fragments", False))
+
     # load_config() has already resolved `targets_from` / `targets_include`
     # if the config uses them, so every step sees the same target list.
     targets = cfg.get("targets", [])
@@ -111,8 +119,13 @@ def main(config_path):
             seen_smiles.add(canon)
 
             idx += 1
+            if id_from_fragments:
+                suffix = "_".join(site_assignment[site] for site, _ in site_options)
+                derivative_id = f"{name}_{suffix}"
+            else:
+                derivative_id = f"{name}_D{idx:04d}"
             row = {
-                "derivative_id": f"{name}_D{idx:04d}",
+                "derivative_id": derivative_id,
                 "target": name,
                 "smiles": canon,
                 "formula": rdMolDescriptors.CalcMolFormula(mol),

@@ -12,10 +12,33 @@
 # scaffold variants evaluated in the study (manuscript Table 5 and
 # Figure 11) rather than enumerating every possible position:
 #
-#   EG-018        three carboline regioisomers (beta, gamma, delta)
-#                 plus quinoline and isoquinoline replacements of the
+#   EG-018        four carboline regioisomers (alpha, beta, gamma,
+#                 delta) plus a quinoline replacement of the
 #                 naphthalenyl arm                                  = 5
-#   CID 716590    four azaindole regioisomers (4-, 5-, 6-, 7-)      = 4
+#   CID 716590    four azaindole regioisomers (4-, 5-, 6-, 7-)       = 4
+#                                                                 ----
+#                                                                     9
+#
+# NOMENCLATURE. The carboline names follow the position of the ring
+# nitrogen in the pyridoindole framework, not the atom index in the
+# scan output:
+#
+#   alpha-carboline   pyrido[2,3-b]indole    N adjacent to C9a
+#   beta-carboline    pyrido[3,4-b]indole
+#   gamma-carboline   pyrido[4,3-b]indole
+#   delta-carboline   pyrido[3,2-b]indole    N adjacent to N9
+#
+# Every variant SMILES below has been verified by canonicalisation
+# against the molecule that was actually submitted to Boltz-2, so the
+# names here, in Table 5 and in Figure 11 all refer to the same
+# structures.
+#
+# OUTCOME. Binding probability tracked the quality of the Met793
+# backbone NH contact: gamma 0.716 (3.151 A hydrogen bond) > alpha 0.66
+# (3.347 A) > beta 0.62 (carbonyl contact only) > delta 0.413 (reaches
+# the Thr790 gatekeeper instead). The gamma-carboline (EG-018 series)
+# and the 6-azaindole (CID 716590 series, 0.66) were therefore the two
+# leads carried into Stage 3.
 #
 # The attachment points [*:1] (Site A) and [*:2] (Site B) are preserved
 # in every variant, so the output feeds straight into Stage 3 through
@@ -33,35 +56,47 @@ nitrogen_scan:
 
     # --- EG-018 (CID 118796466) -------------------------------------
     # Carbazole core: O=C(<carbazol-3-yl>)<naphthalen-1-yl>
-    # The first three insert N into the carbazole; the last two insert N
-    # into the naphthalenyl arm, giving quinoline / isoquinoline.
+    # The first four insert N into the distal carbazole ring, giving the
+    # four carboline regioisomers; the last inserts N into the
+    # naphthalenyl arm, giving a quinoline.
     - name: EG018
       core_smiles: "O=C(c1ccc([*:2])c2ccccc12)c1ccc2c(c1)c1ccccc1n2[*:1]"
       mode: explicit
       parent_combo: {"1": "pentyl", "2": "H"}
       variants:
+        # pyrido[2,3-b]indole -- N adjacent to the C9a fusion carbon
+        - name: "alpha_carboline"
+          smiles: "O=C(c1ccc2c(c1)c1cccnc1n2[*:1])c1ccc([*:2])c2ccccc12"
+        # pyrido[3,4-b]indole
+        - name: "beta_carboline"
+          smiles: "O=C(c1ccc2c(c1)c1ccncc1n2[*:1])c1ccc([*:2])c2ccccc12"
+        # pyrido[4,3-b]indole -- Stage 3a lead (probability 0.716)
+        - name: "gamma_carboline"
+          smiles: "O=C(c1ccc2c(c1)c1cnccc1n2[*:1])c1ccc([*:2])c2ccccc12"
+        # pyrido[3,2-b]indole -- N adjacent to the indole N9
         - name: "delta_carboline"
           smiles: "O=C(c1ccc2c(c1)c1ncccc1n2[*:1])c1ccc([*:2])c2ccccc12"
-        - name: "gamma_carboline"
-          smiles: "O=C(c1ccc2c(c1)c1cccnc1n2[*:1])c1ccc([*:2])c2ccccc12"
-        - name: "beta_carboline"
-          smiles: "O=C(c1ccc2c(n1)c1ccccc1n2[*:1])c1ccc([*:2])c2ccccc12"
+        # N in the naphthalenyl arm
         - name: "quinoline"
           smiles: "O=C(c1ccc2c(c1)c1ccccc1n2[*:1])c1ccc([*:2])c2ncccc12"
-        - name: "isoquinoline"
-          smiles: "O=C(c1ccc2c(c1)c1ccccc1n2[*:1])c1ccc([*:2])c2cnccc12"
 
-    # --- CID 716590 -------------------------------------------------
+    # --- CID 716590 (GAT229) ----------------------------------------
     # Indole core; N inserted at each of the four benzo positions.
+    # Azaindole numbering: C4 is adjacent to C3a, C7 is adjacent to the
+    # C7a that carries N1.
     - name: CID716590
       core_smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2ccccc12"
       mode: explicit
-      parent_combo: {"1": "H", "2": "H"}
+      # Site A of the parent is the free indole N-H. The Stage 3b fragment
+      # list names that fragment "NH", matching the manuscript compound
+      # names, so the name used here must agree with it.
+      parent_combo: {"1": "NH", "2": "H"}
       variants:
         - name: "4azaindole"
           smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2cccnc12"
         - name: "5azaindole"
           smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2ccncc12"
+        # Stage 3b lead (probability 0.66)
         - name: "6azaindole"
           smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2cnccc12"
         - name: "7azaindole"
@@ -73,6 +108,11 @@ nitrogen_scan:
 # `restrict_smarts` confines the scan to one ring system, so a scaffold
 # can be scanned ring by ring. Positions that cannot be aromatised as
 # nitrogen are skipped and symmetry duplicates are collapsed.
+#
+# Scan output names are positional (`..._N_at_atom21`) rather than
+# chemical, so map them onto ring names before reporting them. For this
+# scaffold, `N_at_atom20` is the delta-carboline (pyrido[3,2-b]indole)
+# and `N_at_atom21` is the gamma-carboline (pyrido[4,3-b]indole).
 #
 #   - name: EG018_carbazole
 #     core_smiles: "O=C(c1ccc([*:2])c2ccccc12)c1ccc2c(c1)c1ccccc1n2[*:1]"
@@ -90,5 +130,5 @@ nitrogen_scan:
 #     core_smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2ccccc12"
 #     mode: scan
 #     restrict_smarts: "c1ccc2[nX3]ccc2c1"            # 4 variants
-#     parent_combo: {"1": "H", "2": "H"}
+#     parent_combo: {"1": "NH", "2": "H"}
 # ---------------------------------------------------------------------
