@@ -11,20 +11,28 @@ Single-command entry point for the full derivative-design pipeline:
   Step 5: top-N selection per target
   Step 6: (optional) Boltz-2 YAML generation for selected derivatives
 
+The steps a config needs are chosen from the config itself: a
+nitrogen-scan config runs step 2b (and step 6 with --boltz2), a
+derivatisation config runs steps 1-5 (1-6 with --boltz2). --only and
+--from override that.
+
 Usage
 -----
-  python run_pipeline.py config.yaml                 # steps 1-5
-  python run_pipeline.py config.yaml --boltz2        # steps 1-6
-  python run_pipeline.py config.yaml --only 2,3       # run only steps 2 and 3
-  python run_pipeline.py config.yaml --from 4         # run steps 4 onward
+  python run_all.py                                  # everything, one command
+  python run_pipeline.py config.yaml                 # one config
+  python run_pipeline.py config.yaml --boltz2        # ... and its Boltz-2 inputs
+  python run_pipeline.py config.yaml --only 2,3      # run only steps 2 and 3
+  python run_pipeline.py config.yaml --from 4        # run steps 4 onward
 
-See config_example.yaml and README.md for the configuration format.
+See README.md for the configuration format.
 """
 
 import os
 import sys
 import argparse
 import importlib
+
+import yaml
 
 PIPELINE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pipeline")
 sys.path.insert(0, PIPELINE_DIR)
@@ -49,6 +57,31 @@ def parse_step_list(s):
     return out
 
 
+def default_steps(config_path, boltz2):
+    """Which steps this config needs, read from the config itself."""
+    with open(config_path) as fh:
+        cfg = yaml.safe_load(fh) or {}
+
+    is_scan = "nitrogen_scan" in cfg
+    has_targets = bool(cfg.get("targets") or cfg.get("targets_from"))
+
+    if is_scan and not has_targets:
+        # A scan config has no `targets`/`fragments` pairing to enumerate:
+        # step 2b builds the scaffold variants, step 6 writes their inputs.
+        steps = ["2b"]
+        if boltz2:
+            steps.append(6)
+        return steps
+
+    if not has_targets:
+        raise SystemExit(
+            f"ERROR: {config_path} has neither `targets`, `targets_from` nor "
+            f"`nitrogen_scan`, so there is nothing to build."
+        )
+
+    return list(range(1, 7 if boltz2 else 6))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                       formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -65,8 +98,10 @@ def main():
     if args.only:
         steps_to_run = parse_step_list(args.only)
     else:
-        last_step = 6 if args.boltz2 else 5
-        steps_to_run = [s for s in range(args.from_step, last_step + 1)]
+        steps_to_run = default_steps(args.config, args.boltz2)
+        if args.from_step > 1:
+            steps_to_run = [s for s in steps_to_run
+                            if isinstance(s, str) or s >= args.from_step]
 
     print("=" * 70)
     print(f"Running pipeline steps: {steps_to_run}")

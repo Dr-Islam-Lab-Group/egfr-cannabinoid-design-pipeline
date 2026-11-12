@@ -47,27 +47,45 @@ required: the pipeline writes its input files, it does not run it.
 
 ## Reproducing the manuscript
 
-Run Stage 2 first — both Stage 3 configs read their cores from its output.
+One command runs everything:
 
 ```bash
-python run_pipeline.py configs/02_nitrogen_insertion.yaml --only 2b
-python run_pipeline.py configs/01_gen1_peripheral_derivatisation.yaml --boltz2
-python run_pipeline.py configs/03a_gen2_eg018_carbolines.yaml --boltz2
-python run_pipeline.py configs/03b_gen2_cid716590_azaindole.yaml --boltz2
+python run_all.py
 ```
 
-Each stage writes to its own `output_dir`, so the four runs coexist. The
-compounds appear as `step2_derivatives/all_derivatives.csv` (SMILES and
-properties) and `step6_boltz2_yaml/` (one Boltz-2 input per compound).
+It runs the four configs in dependency order — the nitrogen scan first,
+because both Stage 3 configs read their cores from its output — writes the
+Boltz-2 inputs for every compound, and finishes by checking what it produced
+against the manuscript:
 
-Expected counts, which the runs print as they go:
+```
+Compounds                                  got  want  YAML  reference
+---------------------------------------------------------------------
+nitrogen-insertion scaffold variants         9     9     9
+first-generation derivatives               100   100   100
+second-generation, EG-018 series            12    12    12
+second-generation, CID 716590 series        35    35    35
+---------------------------------------------------------------------
+Total designed                             156   156
+```
 
-| | Enumerated | Emitted |
-|---|---|---|
-| Stage 1 | 76 per scaffold, 152 total | 100 |
-| Stage 2 | — | 9 |
-| Stage 3a | 12 | 12 |
-| Stage 3b | 36 less the parent | 35 |
+It exits non-zero if any count differs. `--no-boltz2` skips step 6;
+`--keep` leaves previous output in place.
+
+To run one stage on its own:
+
+```bash
+python run_pipeline.py configs/02_nitrogen_insertion.yaml --boltz2
+```
+
+Each stage writes to its own `output_dir`, so the four coexist. The compounds
+appear as `step2_derivatives/all_derivatives.csv` (Stage 1 and 3) or
+`step2b_nitrogen_scan/variants_for_boltz2.csv` (Stage 2), with SMILES and
+properties, and as `step6_boltz2_yaml/` — one Boltz-2 input per compound.
+
+Which steps a config needs is read from the config: a nitrogen-scan config
+runs step 2b, a derivatisation config runs steps 1–5, and `--boltz2` adds
+step 6 to either. `--only` and `--from` override that.
 
 ### How each set is pinned
 
@@ -135,7 +153,7 @@ probability and is not derived from `affinity_pred_value`.
 |---|---|---|
 | 1 | `step1_reference_conformers.py` | lowest-energy 3D conformer per reference molecule and parent |
 | 2 | `step2_enumerate_derivatives.py` | derivative SMILES + properties |
-| 2b | `step2b_nitrogen_scan.py` | single C → N scaffold variants |
+| 2b | `step2b_nitrogen_scan.py` | single C → N scaffold variants, plus the same variants capped with the parent substituents, ready for step 6 |
 | 3 | `step3_derivative_conformers.py` | lowest-energy 3D conformer per derivative |
 | 4 | `step4_similarity.py` | USRCAT similarity of each derivative to each reference |
 | 5 | `step5_select_top.py` | the selected derivatives, plus substituent frequencies |
@@ -240,6 +258,13 @@ config uses, so the nine published variants are reproduced under the names
 used in the manuscript. Attachment points are preserved, so the output feeds
 straight into Stage 3 through `targets_from`.
 
+A variant is a scaffold, not a ligand: it still carries its `[*:1]` and
+`[*:2]` attachment points. Step 2b caps them with the `parent_combo`
+fragments, so the molecule submitted to Boltz-2 is the aza-core bearing the
+unmodified parent substituents — which is what Table 5 reports. Those
+fragment SMILES come from the config's `fragments` section; drop that
+section to skip building the ligands.
+
 `mode: scan` instead enumerates every position in a ring system selected by
 `restrict_smarts`, collapsing symmetry duplicates and skipping positions
 that cannot be aromatised as nitrogen. It names its output positionally
@@ -287,7 +312,8 @@ writing one identical ligand for every file.
 ## Repository layout
 
 ```
-run_pipeline.py          driver: runs steps in order, --only / --from
+run_all.py               reproduce every manuscript compound set, one command
+run_pipeline.py          driver for one config: --only / --from / --boltz2
 pipeline/
   common.py              config loading, conformer generation, molzip assembly
   step1_reference_conformers.py

@@ -25,6 +25,7 @@ fragment substitution.
 Output: <output_dir>/step2b_nitrogen_scan/<scaffold>_variants.csv
         <output_dir>/step2b_nitrogen_scan/all_variants.csv
         <output_dir>/step2b_nitrogen_scan/variants_as_targets.yaml
+        <output_dir>/step2b_nitrogen_scan/variants_for_boltz2.csv
 """
 
 import argparse
@@ -37,7 +38,7 @@ from rdkit import Chem, RDLogger
 from rdkit.Chem import Crippen, Descriptors, rdMolDescriptors
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import ensure_dir, load_config
+from common import build_derivative, ensure_dir, load_config
 
 
 def _candidate_atoms(mol, restrict_smarts=None):
@@ -128,7 +129,15 @@ def main(config_path):
         return
 
     out_dir = ensure_dir(os.path.join(cfg["output_dir"], "step2b_nitrogen_scan"))
-    all_rows, as_targets = [], []
+    all_rows, as_targets, ligands = [], [], []
+
+    # Fragment SMILES by site and name, used to cap the attachment points with
+    # the parent substituents. The variants are scaffolds: they still carry
+    # [*:1] / [*:2], so they are not themselves submittable to Boltz-2.
+    frag_lookup = {
+        str(site): {f["name"]: f["smiles"] for f in frags}
+        for site, frags in (cfg.get("fragments") or {}).items()
+    }
 
     for sc in scan_cfg.get("scaffolds", []):
         name = sc["name"]
@@ -171,6 +180,33 @@ def main(config_path):
                     "parent_combo": parent_combo,
                 })
 
+                if frag_lookup:
+                    site_smiles = {}
+                    for site, frag_name in parent_combo.items():
+                        site_key = str(site)
+                        avail = frag_lookup.get(site_key, {})
+                        if frag_name not in avail:
+                            raise SystemExit(
+                                "ERROR: scaffold '{}' has parent_combo site {} = "
+                                "'{}', which is not in `fragments`.\nAdd it, or "
+                                "remove the `fragments` section to skip building "
+                                "the Boltz-2 ligands.\nAvailable at site {}: {}"
+                                .format(name, site_key, frag_name, site_key,
+                                        ", ".join(sorted(avail)) or "(none)")
+                            )
+                        site_smiles[site_key] = avail[frag_name]
+                    mol = build_derivative(smi, site_smiles)
+                    if mol is None:
+                        raise SystemExit(
+                            f"ERROR: could not build the parent-substituted "
+                            f"ligand for {variant_id}."
+                        )
+                    ligands.append({
+                        "derivative_id": variant_id,
+                        "smiles": Chem.MolToSmiles(Chem.RemoveHs(mol)),
+                        "scaffold": name,
+                    })
+
         print(f"  variants: {len(rows)}")
         for r in rows:
             print(f"    {r['variant_id']:<42} {r['core_smiles']}")
@@ -204,6 +240,14 @@ def main(config_path):
             yaml.dump({"targets": as_targets}, fh, Dumper=_NoAlias,
                       sort_keys=False, default_flow_style=False)
         print(f"\nTargets block for round 2: {tgt_path}")
+
+    if ligands:
+        lig_path = os.path.join(out_dir, "variants_for_boltz2.csv")
+        with open(lig_path, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(ligands[0].keys()))
+            w.writeheader()
+            w.writerows(ligands)
+        print(f"Boltz-2 ligands ({len(ligands)}): {lig_path}")
 
     print(f"Total variants: {len(all_rows)}")
     print(f"Combined CSV: {combined}")

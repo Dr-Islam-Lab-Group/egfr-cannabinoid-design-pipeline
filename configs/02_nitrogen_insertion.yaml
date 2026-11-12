@@ -99,3 +99,31 @@ nitrogen_scan:
           smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2cnccc12"
         - name: "7azaindole"
           smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2ncccc12"
+
+
+# ---------------------------------------------------------------------
+# The parent substituents, needed to turn each variant scaffold into a
+# submittable ligand. A variant still carries its [*:1] / [*:2]
+# attachment points, so Step 2b caps them with these before writing the
+# Boltz-2 inputs -- that is, it evaluates each aza-core bearing the
+# unmodified parent substituents, which is what Table 5 reports.
+# Names must match the `parent_combo` of each scaffold above.
+# ---------------------------------------------------------------------
+fragments:
+  "1":
+    - name: "pentyl"
+      smiles: "[*:1]CCCCC"
+    - name: "NH"
+      smiles: "[*:1][H]"
+  "2":
+    - name: "H"
+      smiles: "[*:2][H]"
+
+
+boltz2:
+  template_path: "templates/boltz2_egfr_kinase.yaml"
+  input_csv: "pipeline_output_nitrogen_scan/step2b_nitrogen_scan/variants_for_boltz2.csv"
+  smiles_column: "smiles"
+  id_column: "derivative_id"
+  placeholder: "{{LIGAND_SMILES}}"
+  name_placeholder: "{{NAME}}"
