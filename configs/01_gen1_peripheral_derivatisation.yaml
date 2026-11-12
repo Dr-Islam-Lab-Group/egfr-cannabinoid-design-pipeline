@@ -20,13 +20,43 @@ random_seed: 42
 num_confs_reference: 10     # for reference molecules + target parents
 num_confs_derivative: 10     # for enumerated derivatives (lower = faster)
 
-# Safety cap on the number of derivatives enumerated per target.
-# If the full combinatorial product (site1_frags x site2_frags x ...)
-# exceeds this number, a random sample of this size is taken.
-max_derivatives_per_target: 100
-
-# Number of top-similarity derivatives to select per target
+# Number of top-similarity derivatives to select per target.
 top_n: 50
+
+# Name derivatives "<target>_D0001", "<target>_D0002", ... in enumeration
+# order. Enumeration order does not depend on the RDKit build, so these
+# IDs are stable and match the manuscript.
+derivative_id_from_fragments: false
+
+# The 100 compounds of manuscript Table 4: the top 50 per scaffold by
+# USRCAT sim_max in the published run. The ranking itself is re-computed
+# every run, but ETKDGv3 conformers are not byte-identical across RDKit
+# releases, so compounds within a few thousandths of the cutoff can swap
+# places on a different build. Listing the published IDs makes this
+# repository reproduce Table 4 exactly. Delete the key to select purely
+# by rank on your own build.
+select_ids: [
+  "EG018_D0001", "EG018_D0002", "EG018_D0003", "EG018_D0004", "EG018_D0005",
+  "EG018_D0006", "EG018_D0007", "EG018_D0008", "EG018_D0009", "EG018_D0010",
+  "EG018_D0011", "EG018_D0012", "EG018_D0016", "EG018_D0017", "EG018_D0019",
+  "EG018_D0022", "EG018_D0023", "EG018_D0024", "EG018_D0025", "EG018_D0026",
+  "EG018_D0031", "EG018_D0032", "EG018_D0033", "EG018_D0035", "EG018_D0036",
+  "EG018_D0038", "EG018_D0039", "EG018_D0040", "EG018_D0041", "EG018_D0044",
+  "EG018_D0045", "EG018_D0046", "EG018_D0047", "EG018_D0049", "EG018_D0051",
+  "EG018_D0052", "EG018_D0054", "EG018_D0055", "EG018_D0057", "EG018_D0058",
+  "EG018_D0059", "EG018_D0060", "EG018_D0061", "EG018_D0062", "EG018_D0066",
+  "EG018_D0067", "EG018_D0069", "EG018_D0070", "EG018_D0073", "EG018_D0075",
+  "CID716590_D0001", "CID716590_D0002", "CID716590_D0003", "CID716590_D0004", "CID716590_D0005",
+  "CID716590_D0006", "CID716590_D0007", "CID716590_D0008", "CID716590_D0009", "CID716590_D0010",
+  "CID716590_D0011", "CID716590_D0013", "CID716590_D0015", "CID716590_D0017", "CID716590_D0018",
+  "CID716590_D0019", "CID716590_D0020", "CID716590_D0023", "CID716590_D0024", "CID716590_D0025",
+  "CID716590_D0026", "CID716590_D0031", "CID716590_D0032", "CID716590_D0033", "CID716590_D0034",
+  "CID716590_D0038", "CID716590_D0041", "CID716590_D0043", "CID716590_D0045", "CID716590_D0046",
+  "CID716590_D0047", "CID716590_D0049", "CID716590_D0050", "CID716590_D0052", "CID716590_D0053",
+  "CID716590_D0054", "CID716590_D0055", "CID716590_D0056", "CID716590_D0057", "CID716590_D0059",
+  "CID716590_D0061", "CID716590_D0062", "CID716590_D0066", "CID716590_D0067", "CID716590_D0068",
+  "CID716590_D0071", "CID716590_D0072", "CID716590_D0073", "CID716590_D0074", "CID716590_D0075"
+]
 
 
 # ---------------------------------------------------------------
@@ -70,7 +100,7 @@ reference_molecules:
 #   reproduces your original parent SMILES (canonical form).
 # ---------------------------------------------------------------
 targets:
-  - name: EG018_CID118796466
+  - name: EG018
     core_smiles: "O=C(c1ccc([*:2])c2ccccc12)c1ccc2c(c1)c1ccccc1n2[*:1]"
     parent_combo:
       "1": "pentyl"

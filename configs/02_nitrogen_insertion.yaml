@@ -44,8 +44,6 @@
 # in every variant, so the output feeds straight into Stage 3 through
 # `targets_from`.
 #
-# To explore every position instead, set `mode: scan` with an optional
-# `restrict_smarts` -- see the commented block at the end of this file.
 # =====================================================================
 
 output_dir: "pipeline_output_nitrogen_scan"
@@ -101,34 +99,3 @@ nitrogen_scan:
           smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2cnccc12"
         - name: "7azaindole"
           smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2ncccc12"
-
-
-# ---------------------------------------------------------------------
-# Alternative: enumerate every position instead of listing variants.
-# `restrict_smarts` confines the scan to one ring system, so a scaffold
-# can be scanned ring by ring. Positions that cannot be aromatised as
-# nitrogen are skipped and symmetry duplicates are collapsed.
-#
-# Scan output names are positional (`..._N_at_atom21`) rather than
-# chemical, so map them onto ring names before reporting them. For this
-# scaffold, `N_at_atom20` is the delta-carboline (pyrido[3,2-b]indole)
-# and `N_at_atom21` is the gamma-carboline (pyrido[4,3-b]indole).
-#
-#   - name: EG018_carbazole
-#     core_smiles: "O=C(c1ccc([*:2])c2ccccc12)c1ccc2c(c1)c1ccccc1n2[*:1]"
-#     mode: scan
-#     restrict_smarts: "c1ccc2c(c1)[nX3]c1ccccc12"    # 7 variants
-#     parent_combo: {"1": "pentyl", "2": "H"}
-#
-#   - name: EG018_naphthalene
-#     core_smiles: "O=C(c1ccc([*:2])c2ccccc12)c1ccc2c(c1)c1ccccc1n2[*:1]"
-#     mode: scan
-#     restrict_smarts: "c1ccc2ccccc2c1"               # 6 variants
-#     parent_combo: {"1": "pentyl", "2": "H"}
-#
-#   - name: CID716590_indole
-#     core_smiles: "O=[N+]([O-])C[C@@H](c1ccc([*:2])cc1)c1c(-c2ccccc2)n([*:1])c2ccccc12"
-#     mode: scan
-#     restrict_smarts: "c1ccc2[nX3]ccc2c1"            # 4 variants
-#     parent_combo: {"1": "NH", "2": "H"}
-# ---------------------------------------------------------------------

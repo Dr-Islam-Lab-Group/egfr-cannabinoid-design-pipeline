@@ -7,8 +7,8 @@ Supports an arbitrary number of attachment sites (Site 1, Site 2, ...,
 matching [*:1], [*:2], ... dummy atoms in core_smiles and in the
 fragment SMILES).
 
-If the full combinatorial product exceeds `max_derivatives_per_target`,
-a random sample (seeded by `random_seed`) of that size is taken.
+`combinations` replaces the full combinatorial product with an explicit
+list of fragment pairings, for pinning an exact compound set.
 
 The exact `parent_combo` (the unmodified starting molecule) is excluded
 from the derivative set.
@@ -20,7 +20,6 @@ Output: <output_dir>/step2_derivatives/<target_name>_derivatives.csv
 import os
 import sys
 import csv
-import random
 import itertools
 import argparse
 from rdkit import Chem, RDLogger
@@ -42,8 +41,6 @@ def main(config_path):
     cfg = load_config(config_path)
     out_dir = ensure_dir(os.path.join(cfg["output_dir"], "step2_derivatives"))
 
-    max_derivs = cfg.get("max_derivatives_per_target", None)
-    seed = cfg.get("random_seed", 42)
     fragments_cfg = cfg["fragments"]  # {site: [{name, smiles}, ...]}
 
     # How to name each derivative.
@@ -53,6 +50,14 @@ def main(config_path):
     #                      used in the manuscript tables. Requires fragment
     #                      names that are safe in a filename.
     id_from_fragments = bool(cfg.get("derivative_id_from_fragments", False))
+
+    # `combinations` replaces the full combinatorial product with a named list
+    # of fragment pairings, e.g.
+    #     combinations:
+    #       - {"1": "acrylamide", "2": "H"}
+    # Use it to pin an exact published compound set rather than enumerating
+    # every product and filtering afterwards. Omit it to enumerate everything.
+    combos_cfg = cfg.get("combinations")
 
     # load_config() has already resolved `targets_from` / `targets_include`
     # if the config uses them, so every step sees the same target list.
@@ -74,15 +79,37 @@ def main(config_path):
             opts = [(f["name"], f["smiles"]) for f in fragments_cfg[site]]
             site_options.append((site, opts))
 
-        # cartesian product across all sites
-        combos = list(itertools.product(*[opts for _, opts in site_options]))
-        print(f"\n=== {name}: {len(combos)} total combinations across "
-              f"{len(sites)} site(s) ===")
-
-        if max_derivs is not None and len(combos) > max_derivs:
-            rng = random.Random(seed)
-            combos = rng.sample(combos, max_derivs)
-            print(f"  Capped to {max_derivs} via random sample (seed={seed})")
+        if combos_cfg is not None:
+            # Explicit list of fragment pairings, in the order given.
+            by_name = {site: dict(opts) for site, opts in site_options}
+            combos = []
+            for n, spec in enumerate(combos_cfg, 1):
+                missing = [st for st in sites if str(st) not in {str(k) for k in spec}]
+                if missing:
+                    raise SystemExit(
+                        f"ERROR: combinations entry {n} does not name a fragment "
+                        f"for site(s) {missing}. Every site in `fragments` must "
+                        f"be assigned."
+                    )
+                combo = []
+                for site in sites:
+                    frag = str(spec[site] if site in spec else spec[str(site)])
+                    if frag not in by_name[site]:
+                        raise SystemExit(
+                            f"ERROR: combinations entry {n} asks for fragment "
+                            f"'{frag}' at site {site}, which is not in the "
+                            f"fragment library. Available: "
+                            f"{', '.join(sorted(by_name[site]))}"
+                        )
+                    combo.append((frag, by_name[site][frag]))
+                combos.append(tuple(combo))
+            print(f"\n=== {name}: {len(combos)} explicit combination(s) across "
+                  f"{len(sites)} site(s) ===")
+        else:
+            # cartesian product across all sites
+            combos = list(itertools.product(*[opts for _, opts in site_options]))
+            print(f"\n=== {name}: {len(combos)} total combinations across "
+                  f"{len(sites)} site(s) ===")
 
         seen_smiles = set()
         rows = []

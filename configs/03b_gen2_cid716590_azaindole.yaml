@@ -9,9 +9,9 @@
 #   python run_pipeline.py configs/02_nitrogen_insertion.yaml --only 2b
 #   python run_pipeline.py configs/03b_gen2_cid716590_azaindole.yaml --boltz2
 #
-# ENUMERATION. 6 Site A x 6 Site B = 36 combinations, minus the parent
-# (free N-H + unsubstituted ring) = 35 derivatives, which is the full set
-# reported in manuscript Table 6 under the short names
+# OUTPUT: 6 Site A x 6 Site B = 36 combinations, minus the parent
+# (free N-H + unsubstituted ring) = the 35 CID 716590 second-generation
+# compounds of manuscript Table 6, named
 # CID716590_AZ6_<siteA>_<siteB>; "AZ6" is the 6-azaindole core, so
 # CID716590_6azaindole_acrylamide_H here is CID716590_AZ6_acrylamide_H
 # there.
@@ -25,8 +25,7 @@ random_seed: 42
 
 num_confs_reference: 10
 num_confs_derivative: 10
-max_derivatives_per_target: 100
-top_n: 50
+top_n: 35
 
 # Name derivatives "<core>_<siteA>_<siteB>" rather than "<core>_D0001",
 # so the generated IDs match the manuscript compound names.

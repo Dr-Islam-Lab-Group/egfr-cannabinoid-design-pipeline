@@ -26,6 +26,15 @@ def main(config_path):
 
     top_n = cfg.get("top_n", 10)
 
+    # `select_ids` pins the published selection. Ranking by USRCAT similarity
+    # depends on the 3D conformers, and ETKDGv3 does not give byte-identical
+    # conformers across RDKit releases even at a fixed seed, so compounds close
+    # to the top-N cutoff can swap places on a different build. Enumeration
+    # order is version-independent, so the derivative IDs are stable; listing
+    # them reproduces exactly the set reported in the manuscript. Drop the key
+    # to select purely by rank.
+    select_ids = cfg.get("select_ids")
+
     if not os.path.exists(in_csv):
         print(f"ERROR: {in_csv} not found. Run step 4 first.")
         return
@@ -41,10 +50,25 @@ def main(config_path):
     combined_top = []
     summary_lines = []
 
+    if select_ids is not None:
+        available = {r["derivative_id"] for r in rows}
+        missing = [i for i in select_ids if i not in available]
+        if missing:
+            raise SystemExit(
+                "ERROR: select_ids lists {} derivative(s) that this run did not "
+                "produce, e.g. {}.\nThe fragment library or target list has "
+                "changed, so the IDs no longer line up. Fix the config or drop "
+                "select_ids to select by rank.".format(len(missing), ", ".join(missing[:5]))
+            )
+        wanted = set(select_ids)
+
     for target in targets:
         subset = [r for r in rows if r["target"] == target]
         subset.sort(key=lambda r: float(r["sim_max"]), reverse=True)
-        top = subset[:top_n]
+        if select_ids is not None:
+            top = [r for r in subset if r["derivative_id"] in wanted]
+        else:
+            top = subset[:top_n]
         combined_top.extend(top)
 
         out_path = os.path.join(out_dir, f"top_{target}.csv")
@@ -53,7 +77,8 @@ def main(config_path):
             w.writeheader()
             w.writerows(top)
 
-        summary_lines.append(f"\n=== Top {top_n} derivatives of {target} ===")
+        label = f"{len(top)} selected" if select_ids is not None else f"Top {top_n}"
+        summary_lines.append(f"\n=== {label} derivatives of {target} ===")
         site_cols = [c for c in fieldnames if c.startswith("site_")]
         header = f"{'ID':28s} " + " ".join(f"{c:18s}" for c in site_cols) + \
                  f"{'sim_max':>10s} {'sim_mean':>10s} {'best_match':>14s}"

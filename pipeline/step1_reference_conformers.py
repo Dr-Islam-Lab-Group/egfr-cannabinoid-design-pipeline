@@ -47,6 +47,16 @@ def main(config_path):
         site_frag_smiles = {}
         for site, frag_name in parent_combo.items():
             site_key = str(site)
+            available = [f["name"] for f in cfg["fragments"].get(site_key, [])]
+            if frag_name not in available:
+                raise SystemExit(
+                    "ERROR: target '{}' has parent_combo site {} = '{}', but "
+                    "that fragment is not in the library for that site.\n"
+                    "The parent substituent must stay in `fragments` even when "
+                    "no derivative uses it, because the parent is built as a "
+                    "reference conformer.\nAvailable at site {}: {}".format(
+                        name, site_key, frag_name, site_key, ", ".join(available))
+                )
             frag_entry = next(
                 f for f in cfg["fragments"][site_key] if f["name"] == frag_name
             )
